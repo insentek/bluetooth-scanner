@@ -1,6 +1,6 @@
 {
   "name": "@insentek/bluetooth-scanner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Scan nearby Bluetooth Low Energy (BLE) devices and dump all advertisement info: address, name, RSSI, service UUIDs, manufacturer data, and more.",
   "keywords": [
     "bluetooth",

@@ -61,7 +61,7 @@ a1:b2:c3:d4:e5:f6  Mi Smart Band        -52    yes   41x   Heart Rate, Battery S
 
 ## Platform notes
 
-- **macOS** — grant Bluetooth permission to your terminal app (Terminal/iTerm/VS Code) when prompted.
+- **macOS** — works from any terminal. macOS requires the app accessing Bluetooth to declare a usage description; if your terminal doesn't (e.g. Warp), the scanner automatically relaunches itself through a tiny helper app (`~/Library/Caches/bluetooth-scanner/Bluetooth Scanner.app`) and macOS shows a one-time "Bluetooth Scanner would like to use Bluetooth" prompt. Grant it once and future runs work everywhere. In terminals that already declare Bluetooth usage (Terminal.app, iTerm2, VS Code) the scan runs directly.
 - **Linux** — may require `sudo`, or grant capabilities once:
   `sudo setcap cap_net_raw+eip $(eval readlink -f $(which node))`
 - **Windows** — requires a BLE-capable adapter with standard Windows drivers.

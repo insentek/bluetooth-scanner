@@ -1,12 +1,22 @@
 #!/usr/bin/env node
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import noble from '@stoprocent/noble';
 import { DeviceRecord } from '../lib/device.js';
 import { renderJson, renderTable } from '../lib/render.js';
 
 const require = createRequire(import.meta.url);
 const { version } = require('../package.json');
+
+// Internal flag used when relaunched through the macOS permission helper:
+// redirect all console output into a report file the parent streams back to
+// the user's terminal (LaunchServices gives the helper no tty of its own).
+const reportIdx = process.argv.indexOf('--bt-report');
+if (reportIdx !== -1 && process.argv[reportIdx + 1]) {
+  const reportPath = process.argv[reportIdx + 1];
+  process.argv.splice(reportIdx, 2);
+  const { attachReportFile } = await import('../lib/macos-permission.js');
+  attachReportFile(reportPath);
+}
 
 const HELP = `
 bluetooth-scanner v${version}
@@ -24,7 +34,9 @@ OPTIONS
   -v, --version          Show version.
 
 NOTES
-  macOS   Grant Bluetooth permission to your terminal app when prompted.
+  macOS   Works from any terminal. If your terminal lacks Bluetooth
+          permission, the scanner relaunches through a small helper app
+          and macOS will prompt you to allow Bluetooth access.
   Linux   May require sudo, or grant capabilities once:
           sudo setcap cap_net_raw+eip $(eval readlink -f $(which node))
   Windows Requires a BLE-capable adapter with standard drivers.
@@ -93,7 +105,7 @@ function fail(message) {
   process.exit(1);
 }
 
-async function waitForPoweredOn(timeoutMs = 10000) {
+async function waitForPoweredOn(noble, timeoutMs = 30000) {
   if (noble.state === 'poweredOn') return;
 
   await new Promise((resolve, reject) => {
@@ -102,7 +114,8 @@ async function waitForPoweredOn(timeoutMs = 10000) {
       reject(
         new Error(
           `Bluetooth adapter state is "${noble.state}" after ${timeoutMs / 1000}s. ` +
-            'Make sure Bluetooth is turned on and this terminal has permission to use it.',
+            'Make sure Bluetooth is turned on and, if macOS is showing a ' +
+            'Bluetooth permission prompt, click "Allow".',
         ),
       );
     }, timeoutMs);
@@ -135,6 +148,18 @@ async function waitForPoweredOn(timeoutMs = 10000) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
 
+  // On macOS, make sure this process tree is allowed to touch CoreBluetooth
+  // before loading noble — TCC kills the process outright otherwise. This
+  // may re-exec the CLI through a helper app (see lib/macos-permission.js).
+  if (process.platform === 'darwin') {
+    const { ensureMacosBluetoothAccess } = await import(
+      '../lib/macos-permission.js'
+    );
+    await ensureMacosBluetoothAccess();
+  }
+
+  const { default: noble } = await import('@stoprocent/noble');
+
   if (!options.json) {
     console.error(
       options.duration === 0
@@ -143,7 +168,7 @@ async function main() {
     );
   }
 
-  await waitForPoweredOn();
+  await waitForPoweredOn(noble);
 
   const devices = new Map();
   const onDiscover = (peripheral) => {
