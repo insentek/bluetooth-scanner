@@ -1,0 +1,47 @@
+{
+  "name": "@insentek/bluetooth-scanner",
+  "version": "1.0.0",
+  "description": "Scan nearby Bluetooth Low Energy (BLE) devices and dump all advertisement info: address, name, RSSI, service UUIDs, manufacturer data, and more.",
+  "keywords": [
+    "bluetooth",
+    "ble",
+    "bluetooth-low-energy",
+    "scanner",
+    "scan",
+    "noble",
+    "cli",
+    "iot"
+  ],
+  "license": "MIT",
+  "author": "insentek",
+  "type": "module",
+  "bin": {
+    "bluetooth-scanner": "bin/bluetooth-scanner.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@stoprocent/noble": "^2.7.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/insentek/bluetooth-scanner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/insentek/bluetooth-scanner/issues"
+  },
+  "homepage": "https://github.com/insentek/bluetooth-scanner#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "smoke": "node bin/bluetooth-scanner.js --help"
+  }
+}
