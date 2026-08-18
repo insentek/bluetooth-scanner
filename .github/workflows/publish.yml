@@ -4,12 +4,6 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      ip_only:
-        description: 'Only print the runner public IP (skip npm publish)'
-        required: false
-        type: boolean
-        default: false
 
 jobs:
   publish:
@@ -19,16 +13,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Get runner public IP
-        uses: haythem/public-ip@v1.3
-        id: ip
-
-      - name: Print runner public IP
-        run: |
-          echo "Runner public IPv4: ${{ steps.ip.outputs.ipv4 }}"
-          echo "Runner public IPv6: ${{ steps.ip.outputs.ipv6 }}"
-          echo "::notice title=Runner Public IP::ipv4=${{ steps.ip.outputs.ipv4 }} ipv6=${{ steps.ip.outputs.ipv6 }}"
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
